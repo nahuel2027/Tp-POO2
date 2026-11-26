@@ -1,0 +1,34 @@
+Ejercicio 1: Principio de Responsabilidad Única (SRP)
+1. Razones para cambiar de la clase monolítica
+La clase GestorInscripciones viola el SRP porque tiene múltiples motivaciones o razones para cambiar. Específicamente, acumula cuatro responsabilidades distintas:
+
+Lógica de negocio/validación académica: Validar las correlatividades del estudiante.
+Gestión de actas: Registrar la inscripción en el acta o sistema de registros oficiales.
+Persistencia de datos: Guardar la inscripción en la base de datos.
+Comunicación/Notificación: Enviar un correo electrónico de confirmación al estudiante.
+
+Si cambia la forma de enviar correos (ej. pasar de SMTP a una API de terceros), si cambia el motor de base de datos, o si cambian las reglas de correlatividades, la clase se verá afectada.
+2. Refactorización y división de responsabilidades
+Se divide el comportamiento en clases especializadas:
+
+ValidadorCorrelativas: Se encarga exclusivamente de verificar si el estudiante cumple con el régimen de correlatividades de la materia.
+RepositorioInscripcion: Maneja la persistencia de las inscripciones en la base de datos.
+ServicioNotificacion: Encargado de enviar las notificaciones (emails) a los estudiantes.
+RegistroActaManager: Gestiona la incorporación del alumno al acta de examen o comisión.
+3. Clase Orquestadora (ServicioInscripcion)
+Ejercicio 2: Principio de Abierto/Cerrado (OCP)
+1 y 2. Eliminación del switch e implementación del patrón Estrategia
+Para cumplir con OCP (abierto para la extensión, cerrado para la modificación), se elimina el atributo tipoEstudiante y la estructura condicional. En su lugar, se introduce una interfaz IEstrategiaArancel que encapsula el cálculo, permitiendo que cada tipo de estudiante implemente su propia regla de negocio.
+3. Diagrama de Clases UML (OCP)
+Ejercicio 3: Principio de Sustitución de Liskov (LSP)
+1. ¿Por qué rompe el LSP?
+El principio de Liskov establece que las clases derivadas deben poder sustituir a su clase base sin alterar el correcto funcionamiento del programa. Al forzar a Estudiante y Docente a heredar asignarAula(...) de UsuarioFacultad y lanzar una excepción (ExcepcionOperacionNoPermitida), se rompe el contrato de la superclase. Cualquier código que espere un UsuarioFacultad general fallará sorpresivamente si recibe un estudiante o docente e intenta invocar operaciones logísticas para las cuales no tienen privilegios.
+2. Reestructuración de la jerarquía
+Se extrae el comportamiento logístico a una interfaz específica (IGestorLogistico) que será implementada únicamente por el personal administrativo.
+Ejercicio 4: Principio de Segregación de Interfaces (ISP)
+1 y 2. Segregación en interfaces por roles
+En lugar de forzar a los usuarios a implementar métodos vacíos o innecesarios en una interfaz gigante (ISistemaUniversitario), se divide el contrato en interfaces cohesivas y específicas.
+Ejercicio 5: Principio de Inversión de Dependencias (DIP)
+1 y 2. Inversión mediante Abstracción (IRepositorioActas)
+Para evitar que la clase de alto nivel GestorActas dependa rígidamente de detalles de bajo nivel como BaseDatosPostgreSQL, se introduce la interfaz IRepositorioActas. De este modo, los módulos de alto nivel y de bajo nivel dependen de una abstracción.
+
