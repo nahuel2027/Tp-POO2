@@ -1,0 +1,82 @@
+Materia: Programación orientada a Objetos II 
+Alumnos:Arndt Franco Emanuel,Aguilera Nahuel Alexander
+
+Identificación de actores y roles
+
+Estudiante:Consulta su estado académico, se inscribe a cursadas (anuales o cuatrimestrales) y se anota a mesas de examen final. 
+
+Docente: Se asigna a materias con roles específicos (Titular, JTP, etc.), carga las notas de regularidad al finalizar la cursada y asienta las calificaciones definitivas en las actas de las mesas de examen como parte del tribunal.
+
+Personal No Docente (Bedelía y Administración): Crea los llamados a mesas de examen, administra los espacios físicos, asigna aulas a cursadas y mesas evitando superposiciones horarias, e inhabilita aulas por mantenimiento.
+
+2. Reglas de Negocio 
+
+RN-01 (Control de Correlatividades): Para inscribirse a una cursada o mesa de examen final, el estudiante debe cumplir con el régimen de correlatividades establecido en el plan de estudio de su carrera.
+RN-02 (Control de Cupos): La inscripción a una cursada está sujeta a la disponibilidad de vacantes según la capacidad máxima del aula asignada.
+RN-03 (No Superposición Horaria): El sistema debe impedir que un aula sea asignada a dos actividades (cursadas o mesas de examen) en la misma fecha y franja horaria.
+RN-04 (Disponibilidad Edilicia): Un aula con estado "Inhabilitada por mantenimiento" no puede ser seleccionada para nuevas asignaciones.
+RN-05 (Requerimientos de Espacio): La asignación de un aula debe garantizar que su tipo (común, laboratorio, auditorio), capacidad y equipamiento coincidan con lo requerido por la materia o examen.
+
+
+3. Especificación de Casos de Uso
+CU-01: Inscribirse a Cursada
+Actor: Estudiante.
+Precondiciones: El estudiante está matriculado en una carrera activa y existe un período de inscripción abierto.
+Flujo Principal:
+El estudiante selecciona la opción de inscripción a cursadas.
+El sistema muestra las materias del plan de estudio correspondientes a su carrera.
+El estudiante selecciona una materia y una comisión (anual o cuatrimestral).
+El sistema verifica que el estudiante cumpla con las correlatividades y que exista cupo disponible.
+El sistema registra la inscripción, descuenta una vacante y emite el comprobante.
+Flujos Alternativos:
+
+4a. No cumple correlatividades: El sistema rechaza la solicitud e informa las materias pendientes.
+4b. Sin cupo disponible: El sistema informa que la comisión está completa y cancela la operación.
+CU-02: Inscribirse a Mesa de Examen
+Actor: Estudiante.
+Precondiciones: Existen llamados a mesas de examen activos creados por Bedelía.
+Flujo Principal:
+El estudiante accede a la sección de mesas de examen.
+El sistema lista los llamados disponibles.
+El estudiante selecciona la materia y la fecha del llamado.
+El sistema valida su condición académica (regularidad vigente o condición libre permitida) y las correlatividades aprobadas.
+El sistema confirma la inscripción y lo agrega al acta volante del examen.
+Flujos Alternativos:
+4a. Condición académica inválida: El sistema impide la inscripción detallando el motivo.
+CU-03: Cargar Notas de Regularidad y Actas de Examen
+Actor: Docente.
+Precondiciones: El docente está asignado a la cátedra o conforma el tribunal de la mesa de examen.
+Flujo Principal:
+El docente selecciona la comisión finalizada o el acta de la mesa de examen.
+El sistema despliega el listado de estudiantes inscriptos.
+El docente ingresa la calificación y condición (Regular, Libre, Aprobado, Desaprobado, Ausente) de cada estudiante.
+El docente confirma el cierre del acta.
+El sistema actualiza el historial académico de los estudiantes.
+CU-04: Gestionar Aulas y Asignar Espacios
+Actor: Personal No Docente (Bedelía).
+Precondiciones: Las carreras, materias, comisiones o llamados a examen están cargados en el sistema.
+Flujo Principal:
+El personal de bedelía selecciona una cursada o mesa de examen pendiente de espacio.
+Ingresa día, horario, cantidad de alumnos y requerimientos (proyector, computadoras, etc.).
+El sistema filtra las aulas habilitadas que cumplen con la capacidad, tipo y equipamiento sin superposición horaria.
+El operador selecciona el aula y confirma la asignación.
+El sistema bloquea esa franja horaria para el aula elegida.
+Flujos Alternativos:
+3a. No hay aulas disponibles: El sistema notifica la falta de disponibilidad en esa franja horaria.
+Inhabilitar aula: El operador selecciona un aula y cambia su estado a "En Mantenimiento", impidiendo futuras asignaciones hasta su rehabilitación.
+4. Modelo de Clases (Entidades y Atributos)
+Carrera: codigo, nombre
+PlanDeEstudio: anioVigencia, estado (Contiene 1..* Materias)
+Materia: codigo, nombre, regimen (Anual/Cuatrimestral) (Tiene 0..* Correlatividades)
+Estudiante: legajo, dni, nombre, apellido, estadoAcademico
+Docente: legajo, dni, nombre, apellido
+AsignacionDocente: rol (Titular, JTP, Auxiliar) (Vincula Docente con Materia)
+PersonalNoDocente: legajo, nombre, apellido, area (Bedelía/Administración)
+Cursada: anioLectivo, cuatrimestre, cupoMaximo
+InscripcionCursada: fecha, estado, notaRegularidad
+MesaExamen: fecha, hora, llamado
+ActaExamen: numeroActa, fechaCierre (Asociada a MesaExamen y Tribunal Docente)
+InscripcionExamen: calificacionDefinitiva, estado
+Aula: numero, tipo (Común, Laboratorio, Auditorio), capacidadMaxima, estado (Habilitada/Inhabilitada)
+Equipamiento: nombre, cantidad (Asociado a Aula)
+AsignacionAula: fecha, horaInicio, horaFin (Vincula Aula con Cursada o MesaExamen)
